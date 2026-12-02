@@ -1,5 +1,5 @@
 --' The star test suite against star-rust
 module test-star-rust (test)
 
-import star.test (test)
-import star-rust
+import bio/star.test (test)
+import bio/star-rust

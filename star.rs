@@ -96,7 +96,18 @@ pub fn star_build_index(o: &StarIndexOptsRs, fasta: &String, gtf: &String, dir: 
         format!("{}/", dir),
     ];
     star_run(&args, "buildStarIndex", &format!("{}/Log.out", dir));
-    dir.clone()
+    star_absolute(dir)
+}
+
+// A path made absolute against the working directory, keeping a trailing
+// '/' (STAR's output prefixes may be directories).
+fn star_absolute(p: &str) -> String {
+    let a = std::path::absolute(p).unwrap_or_else(|e| panic!("cannot make {} absolute: {}", p, e));
+    let mut s = a.to_string_lossy().into_owned();
+    if p.ends_with('/') && !s.ends_with('/') {
+        s.push('/');
+    }
+    s
 }
 
 fn star_files_command(files: &[String]) -> Option<&'static str> {
@@ -166,6 +177,7 @@ fn star_align(o: &StarOptsRs, index: &str, mates: &[&[String]], prefix: &str) ->
         args.push(c.into());
     }
     star_run(&args, "alignStar", &format!("{}Log.out", prefix));
+    let prefix = star_absolute(prefix);
     StarRunRs {
         genomeBam: format!("{}Aligned.out.bam", prefix),
         transcriptomeBam: format!("{}Aligned.toTranscriptome.out.bam", prefix),
